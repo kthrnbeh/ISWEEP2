@@ -124,6 +124,24 @@ Caption segment timestamps describe the segment. Verified word timestamps requir
 
 The local-first MVP proposes an immutable bundled categorized library and extension-local preferences. Each library entry needs stable identity, category, and canonical word/phrase data. Selection and custom terms (if approved) live in local preference storage, not the library bundle. Website `localStorage` is separate from extension `chrome.storage.local`; no automatic synchronization is assumed. There is no backend dependency in MVP.
 
+### Minimal format proposal (not approved)
+
+The following is a design proposal for review, not a finalized storage schema. Version `1` is an experiment format only. The sample IDs `apple` and `orange` are test examples, not product defaults.
+
+```json
+{
+  "schemaVersion": 1,
+  "filteringEnabled": true,
+  "selectedWordIds": ["apple", "orange"],
+  "captionMaskingEnabled": true,
+  "selectedWordAudioMuteEnabled": false,
+  "selectedCategoryIds": [],
+  "customTerms": []
+}
+```
+
+Proposed meanings: `selectedWordIds` stores stable IDs rather than display text; the two presentation/action flags are independent; category IDs and custom terms are reserved now so later expansion has an explicit place. Empty selections are valid. Filtering disabled means no selected-word action, even if saved IDs and individual feature choices remain present. The proof of concept will validate the listed field types, preserve unknown unrelated properties during updates, and report storage failures. Whether filtering and both feature flags should gate each other, and the exact custom-term/category shapes, remain for approval.
+
 Open choices include preference properties/versioning/migration, custom-term shape, category taxonomy and term provenance/license, concurrent write behavior, corruption/default behavior details, and whether custom entries share built-in IDs. No storage schema or term taxonomy is finalized.
 
 ## 6. Development Milestones
@@ -202,6 +220,7 @@ For every new function, add a `PURPOSE` comment explaining why it exists, what i
 ### Decisions requiring review/approval
 
 - **Storage schema:** fields, versioning/migration, defaults on corrupt data, custom-term representation, concurrent writes.
+- **Preference behavior:** whether filtering is a master switch for both independent features; exact category/custom-term structures; unknown-property compatibility; and default values on first use.
 - **Library taxonomy:** categories, included terms, stable IDs, provenance/licensing, phrase limits/update process.
 - **Event contracts:** exact fields/versions, stable observation/event ID derivation, media identity source, unknown-property policy, and whether additional grouping is needed.
 - **Timing policy:** meaning of uncertainty, estimated-timing tolerance, stale-event freshness window, and candidate acceptance thresholds after measurements.
