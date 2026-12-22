@@ -1,6 +1,6 @@
 # ISWEEP2 Project Blueprint
 
-This README is the current source of truth for ISWEEP2's project blueprint. The five Markdown files under `docs/` remain available as supporting detail and review history; update this README when a blueprint decision changes.
+This is the only project record. Keep the current blueprint, requirements, lessons, tests, and decisions here; update this README when a decision changes.
 
 ## 1. Mission and Golden Rule
 
@@ -214,4 +214,4 @@ No account, authentication, sync, or database implementation is authorized by th
 
 ## 10. Current Project Status
 
-Only planning documentation exists. The extension, website, API, database, matcher, mute controller, and renderer are not implemented. No runtime dependencies have been selected or installed. The local development folder is the ISWEEP2 checkout; the configured GitHub repository is `https://github.com/kthrnbeh/ISWEEP2`. ISweep 1 is reference-only. This documentation consolidation does not delete the five `docs/` files, implement runtime code, install packages, commit, or push.
+Only this planning record exists. The extension, website, API, database, matcher, mute controller, and renderer are not implemented. No runtime dependencies have been selected or installed. The local development folder is the ISWEEP2 checkout; the configured GitHub repository is `https://github.com/kthrnbeh/ISWEEP2`. ISweep 1 is reference-only. No runtime code or packages were added, and no commit or push was made.
