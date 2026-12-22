@@ -1,28 +1,36 @@
 # ISweep 1 lessons
 
-## Evidence inspected
+This retrospective separates public source evidence from user-reported behavior. ISweep 1 is reference-only; no code is copied into ISWEEP2.
 
-The public `main` README describes a monorepo with a prototype website, browser extension, and Flask-style backend; localStorage preferences; backend `/event` decisions; local fallback; SQLite; and a smoke-test flow. The public repository advertises `main` and has separate development/fix branches visible through Git refs. A full branch-by-branch source audit was not possible from the supplied local checkout, which contains only ISWEEP2's empty Git metadata. Treat code-level details below as unverified until the source branches are inspected directly.
+## Verified public source facts
 
-## What appears useful
+- Public `main` README describes a website prototype, browser extension, and Flask-style backend in one repository with an intended account/preferences/event flow.
+- README describes website preferences in `localStorage`, extension preferences in browser storage, backend preference routes, local fallback language, configuration, and a manual YouTube smoke-test flow.
+- Public Git refs show `main`, `development`, and additional fix branches. This proves branch divergence is possible, not which checkout is authoritative.
+- README event example carries text/confidence and requests a backend action, but does not define tested per-word video timing or detailed event identity.
 
-- Product goal of changing playback without editing original media.
-- Local fallback when a service is unavailable.
-- Deterministic event-to-decision thinking and a real-video smoke-test checklist.
-- Separating extension, website, and backend responsibilities as a learning aid.
+These are public documentation facts, not proof the paths work. A source-level audit of both branches, including website scripts, extension storage calls, Flask routes/models, word libraries, and tests, still needs exact file/commit evidence.
 
-## What failed or is risky
+## User-observed failures (reported history; not independently reproduced here)
 
-- The README's simple text/confidence event omits timing, provenance, schema version, and identity safeguards needed for reliable word-level actions.
-- Treating a backend as the decision brain adds latency and availability coupling to a task that can start locally.
-- Multiple surfaces and account flows expand scope before selected-word matching and mute ownership are proven.
-- Caption observation does not guarantee accurate word timestamps; phrase matches and caption updates can arrive late or as whole lines.
-- Mute intervals can overwrite a viewer's manual mute state unless one controller owns filter transitions and tracks user changes.
+- Selected-word list appeared empty in Chrome.
+- Captions-only and word-mute controls/settings were separate and could be confused.
+- Caption display regressions occurred.
+- Unit tests passed while real-video word muting failed.
+- Multiple local checkouts and branch confusion obscured which code was tested.
+- Timing was uncertain; caption segment timing did not reliably prove word-specific timing.
 
-## Unverified
+Record reproduction details, branch/commit, browser version, and video fixture when available. These observations are not claimed as source-code-verified findings.
 
-Exact behavior and test coverage of main and development branches; current website implementation; extension caption selectors and timing source; Flask routes/authentication; word-library provenance and matching rules; models/migrations; synthetic and human-voice recordings; and whether manual mute state is preserved. No claim of successful end-to-end behavior is made from README instructions alone.
+## Lessons and proposed response
 
-## Preserve
+- Website `localStorage` and extension `chrome.storage.local` are separate stores. A website preference change does not automatically update extension preferences.
+- Backend-dependent preference synchronization adds identity, connectivity, and conflict failure modes. Start with extension-local preferences; website/account/sync remains a separate approval.
+- Keep captions-only presentation and word-mute behavior independently configurable, with clear labels and tests for combined states.
+- Distinguish caption segment timestamps from verified word timestamps. Never claim precise word muting from line-level timing.
+- Unit tests cannot establish real YouTube behavior. Test caption observation, timing, player state, navigation, and manual mute protection on real videos as well as synthetically.
+- Record repository root, branch, commit, extension load path, and test target in every real-video report to prevent checkout confusion.
 
-Local fallback, deterministic matching, original-media immutability, explicit user preferences, synthetic plus real-video testing, and short auditable event-to-action paths. Rebuild these concepts with small ISWEEP2-specific interfaces; do not port large files or architecture.
+## Still unverified
+
+Exact development-branch differences from main; actual website-to-extension synchronization; Chrome storage keys/flows; cause of empty list and caption regressions; test inventory/results; timing source/accuracy; and reproduction of each observed failure. Do not infer these from README alone.

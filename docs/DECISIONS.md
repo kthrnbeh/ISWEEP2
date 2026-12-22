@@ -1,30 +1,31 @@
 # Decisions
 
-## Proposed for MVP
+## Approved guiding principles
 
-- Local-first, offline-capable extension behavior; no account or API dependency.
-- Bundled categorized library with stable IDs and user-controlled category selection.
-- Pure deterministic whole-token and contiguous-phrase matching.
-- Timing is optional and explicitly labeled by source; never present estimates as exact.
-- Shared detection event is provisionally one event per matched word-library entry, with a stable event ID, media key, matched text, category/entry identity, and optional video-relative millisecond interval. It is not finalized; see alternatives below.
-- One mute controller owns extension mute transitions; caption renderer is independent.
-- No skip/seek, original media modification, or production-data migration.
+- ISWEEP2 starts from scratch; ISweep 1 is reference-only and must not be modified or copied from.
+- Goal: local-first YouTube selected-word muting and clean caption masking without changing original media or losing manual mute state.
+- Documentation precedes implementation. No dependencies without explaining purpose and platform API alternatives.
+- Synthetic tests and real-video integration evidence are both required; unit tests alone do not establish YouTube behavior.
+- Video positions use video-relative milliseconds. Segment timestamps are not verified word timestamps.
 
-## Approval required before implementation
+## Proposed implementation contracts (not approved schemas)
 
-- **Library/schema**: category taxonomy, term inclusion, provenance/license, custom term format, schema versioning and migration behavior.
-- **Account handling**: whether accounts exist at all, identity provider, credentials/token storage, privacy/retention, and security review.
-- **Synchronization**: opt-in semantics, conflict resolution, server authority, deletion propagation, encryption, and offline behavior.
-- **Future database**: SQLite schema, data retention, backup, migration, and whether any user data leaves the device.
-- **Renderer fallback**: whether to mask an entire caption when word spans are unavailable.
-- **Event grouping**: choose between one event per matched entry (recommended for simple identity, deduplication, and per-match timing) and one event containing a `matches[]` array (fewer event envelopes, but requires per-match IDs/spans and partial validation rules). A grouped event may be useful if caption observation is the natural unit, but should not blur a single word and multiple matches.
-- **Mute timing policy**: choose the maximum acceptable estimated uncertainty and untimed-event freshness window. Proposed safe default is no audio mute without valid video timestamps; exact numeric thresholds remain open pending real-video measurements.
-- **Identity/duplicate semantics**: approve stable `mediaKey` source and how adapter derives/reuses `eventId` for repeated caption observations. A duplicate ID with conflicting payload should be ignored and diagnosed.
+- Extension-first order: local preferences, bundled library, pure matcher, YouTube adapter, event validator, one mute controller, independent renderer.
+- MVP should not require a server; offline local behavior is the target.
+- Proposed event is one event per matched library entry, with a caption envelope containing multiple matches as an alternative. See architecture for provisional fields and validation.
+- Missing timestamps do not trigger audio muting. Estimated timing remains ineligible until uncertainty tolerance is approved.
+- Permanent code documentation standard: every new function has a `PURPOSE` comment explaining why it exists, information received, return value, dependencies, and what it must never modify. Comment important object properties and non-obvious logic plainly; avoid redundant comments.
+- Every JavaScript example is labeled teaching or executable; includes `// PURPOSE:`, comments important properties, explains input/output where applicable, identifies errors/responsibilities, and uses consistent names/units. Use `/** ... */` documentation and meaningful `//` comments.
 
-## Provisional event interface for review
+## Decisions requiring user approval
 
-The current recommendation is a flat per-match event with required `schemaVersion`, `eventId`, `mediaKey`, `entryId`, `matchedText`, `categoryId`, `observedAtMs`, and `timingSource`; paired `startVideoMs`/`endVideoMs` and optional `uncertaintyMs` carry timing. All video positions and uncertainty use milliseconds. `timingSource` is `caption`, `estimated`, or `unavailable`. Required fields and rejection rules are specified in `ARCHITECTURE.md`.
+- **Storage schema:** preference fields, versioning/migration/default recovery, custom-term representation, concurrent writes.
+- **Library taxonomy:** categories, terms, stable IDs, provenance/licensing, phrase limits, update process.
+- **Event schema:** per-match or grouped envelope, compatibility/version rules, media identity, event-ID derivation, unknown-property handling.
+- **Timing policy:** uncertainty meaning, estimated tolerance, stale freshness window, real-video thresholds.
+- **Caption fallback:** mask whole caption, show original, or disable masking when word offsets are missing.
+- **Authentication:** whether accounts exist, identity provider, credential/token storage, privacy, security.
+- **Synchronization:** opt-in status, conflict/deletion behavior, encryption, authority, offline semantics.
+- **Database:** whether Flask/SQLite are used, schema, retention, backup, migrations, data movement.
 
-The competing design is a caption-level envelope with `matches[]`, where every match has its own entry/category identity and optional span. This saves shared envelope fields but makes per-match duplicate identity, malformed-match isolation, and timing ownership more complex. Recommendation: use one event per matched entry for Bite 1, subject to review; this document does not finalize the schema.
-
-No approval is needed to review or refine these proposed documents. Implementation should wait for the listed product decisions where applicable.
+No proposed contract silently approves a schema. Do not begin account, sync, or database implementation before related decisions are approved.
