@@ -16,8 +16,6 @@ export function createEmptyPreferences() {
     selectedWordIds: [], // Stable IDs selected by the user; empty is valid.
     captionMaskingEnabled: false, // Independent preference flag; no renderer exists here.
     selectedWordAudioMuteEnabled: false, // Independent preference flag; no audio control exists here.
-    selectedCategoryIds: [], // Reserved for future category selection.
-    customTerms: [], // Reserved for a future user-term format that still needs approval.
   };
 }
 
@@ -33,6 +31,9 @@ export function validatePreferences(candidate) {
     throw new TypeError("Preferences must be an object.");
   }
 
+  if (!Object.hasOwn(candidate, "schemaVersion")) {
+    throw new TypeError("Missing preference schemaVersion.");
+  }
   if (candidate.schemaVersion !== 1) {
     throw new TypeError("Unsupported preference schemaVersion.");
   }
@@ -47,21 +48,19 @@ export function validatePreferences(candidate) {
     }
   }
 
-  for (const propertyName of ["selectedWordIds", "selectedCategoryIds", "customTerms"]) {
+  for (const propertyName of ["selectedWordIds"]) {
     if (!Array.isArray(candidate[propertyName])) {
       throw new TypeError(`${propertyName} must be an array.`);
     }
   }
 
   const normalizedIds = candidate.selectedWordIds.map(normalizeWordId);
-  if (new Set(normalizedIds).size !== normalizedIds.length) {
-    throw new TypeError("selectedWordIds must not contain duplicate IDs.");
+  if (normalizedIds.some((wordId, index) => wordId !== candidate.selectedWordIds[index])) {
+    throw new TypeError("Stored selectedWordIds must already be lowercase and trimmed.");
   }
 
-  for (const categoryId of candidate.selectedCategoryIds) {
-    if (typeof categoryId !== "string" || categoryId.trim() === "") {
-      throw new TypeError("selectedCategoryIds must contain non-empty strings.");
-    }
+  if (new Set(normalizedIds).size !== normalizedIds.length) {
+    throw new TypeError("selectedWordIds must not contain duplicate IDs.");
   }
 
   return candidate;
@@ -85,6 +84,74 @@ export function normalizeWordId(wordId) {
   }
 
   return normalizedId;
+}
+
+/**
+ * PURPOSE: Apply a small partial preference update after validating the stored record.
+ * INPUT: A storage adapter and an object containing supported preference changes.
+ * OUTPUT: The complete updated preference object after a successful storage write.
+ * DEPENDENCIES: Promise-based storage get/set and this module's validators.
+ * DOES NOT: Serialize competing callers, migrate data, or apply filtering.
+ */
+export async function updatePreferenceFields(storage, changes) {
+  if (!changes || typeof changes !== "object" || Array.isArray(changes)) {
+    throw new TypeError("Preference changes must be an object.");
+  }
+
+  const allowedProperties = new Set([
+    "filteringEnabled",
+    "selectedWordIds",
+    "captionMaskingEnabled",
+    "selectedWordAudioMuteEnabled",
+  ]);
+  for (const propertyName of Object.keys(changes)) {
+    if (!allowedProperties.has(propertyName)) {
+      throw new TypeError(`Unsupported preference change: ${propertyName}.`);
+    }
+  }
+
+  const currentPreferences = await loadPreferences(storage);
+  const normalizedChanges = { ...changes };
+  if (Object.hasOwn(changes, "selectedWordIds")) {
+    if (!Array.isArray(changes.selectedWordIds)) {
+      throw new TypeError("Selected word IDs must be an array.");
+    }
+    normalizedChanges.selectedWordIds = changes.selectedWordIds.map(normalizeWordId);
+    if (new Set(normalizedChanges.selectedWordIds).size !== normalizedChanges.selectedWordIds.length) {
+      throw new TypeError("Selected word IDs must not contain duplicates.");
+    }
+  }
+
+  const nextPreferences = validatePreferences({ ...currentPreferences, ...normalizedChanges });
+  await readStorage(storage, "set", { [PREFERENCES_KEY]: nextPreferences });
+  return nextPreferences;
+}
+
+/**
+ * PURPOSE: Provide one in-process queue that applies preference patches in order.
+ * INPUT: A storage adapter.
+ * OUTPUT: An object with update(changes), which resolves to the saved full record.
+ * DEPENDENCIES: updatePreferenceFields and the injected browser-storage adapter.
+ * DOES NOT: Create a service worker, coordinate separate extension contexts, or add filtering.
+ */
+export function createSerializedPreferenceWriter(storage) {
+  let pendingWrites = Promise.resolve();
+
+  /**
+   * PURPOSE: Queue one patch so each update reads after earlier queued writes finish.
+   * INPUT: A supported partial preference object.
+   * OUTPUT: A Promise for the successfully written full preference record.
+   * DEPENDENCIES: The writer's storage adapter and the queue closure.
+   * DOES NOT: Make concurrent writers in other contexts safe; a future service worker must be authoritative.
+   */
+  function update(changes) {
+    const result = pendingWrites.then(() => updatePreferenceFields(storage, changes));
+    // Keep the queue usable after one rejected update while returning that rejection to its caller.
+    pendingWrites = result.then(() => undefined, () => undefined);
+    return result;
+  }
+
+  return { update };
 }
 
 /**
@@ -113,23 +180,7 @@ export async function loadPreferences(storage) {
  * DOES NOT: Claim success after a failed write, match words, or enable audio/caption actions.
  */
 export async function saveSelectedWordIds(storage, selectedWordIds) {
-  if (!Array.isArray(selectedWordIds)) {
-    throw new TypeError("Selected word IDs must be an array.");
-  }
-
-  const normalizedIds = selectedWordIds.map(normalizeWordId);
-  if (new Set(normalizedIds).size !== normalizedIds.length) {
-    throw new TypeError("Selected word IDs must not contain duplicates.");
-  }
-
-  const currentPreferences = await loadPreferences(storage);
-  const nextPreferences = validatePreferences({
-    ...currentPreferences, // Keep unrelated properties and the independent setting values.
-    selectedWordIds: normalizedIds, // An empty array intentionally clears the selection.
-  });
-
-  await readStorage(storage, "set", { [PREFERENCES_KEY]: nextPreferences });
-  return nextPreferences;
+  return updatePreferenceFields(storage, { selectedWordIds });
 }
 
 /**
