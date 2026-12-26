@@ -193,3 +193,100 @@ test("rejects invalid libraries", () => {
 
 });
 
+/**
+ * PURPOSE:
+ * Verify library words must be strings.
+ *
+ * INPUT:
+ * A library entry containing a number.
+ *
+ * OUTPUT:
+ * TypeError instead of an unexpected crash.
+ *
+ * DEPENDENCIES:
+ * findSelectedWords, assert.
+ *
+ * DOES NOT:
+ * Modify the library.
+ */
+test("rejects numeric library words", () => {
+
+  const invalidLibrary = [
+    { id: "test-apple", word: 123 }
+  ];
+
+  assert.throws(
+    () => findSelectedWords(
+      "apple",
+      ["test-apple"],
+      invalidLibrary
+    ),
+    TypeError
+  );
+
+});
+
+
+/**
+ * PURPOSE:
+ * Verify library entries require valid IDs.
+ *
+ * INPUT:
+ * An entry with an empty ID.
+ *
+ * OUTPUT:
+ * TypeError.
+ *
+ * DEPENDENCIES:
+ * findSelectedWords, assert.
+ *
+ * DOES NOT:
+ * Generate a replacement ID.
+ */
+test("rejects empty library IDs", () => {
+
+  const invalidLibrary = [
+    { id: "", word: "apple" }
+  ];
+
+  assert.throws(
+    () => findSelectedWords(
+      "apple",
+      ["test-apple"],
+      invalidLibrary
+    ),
+    TypeError
+  );
+
+});
+
+
+/**
+ * PURPOSE:
+ * Verify null cannot be used as a library entry.
+ *
+ * INPUT:
+ * A library containing null.
+ *
+ * OUTPUT:
+ * TypeError.
+ *
+ * DEPENDENCIES:
+ * findSelectedWords, assert.
+ *
+ * DOES NOT:
+ * Repair invalid library data.
+ */
+test("rejects null library entries", () => {
+
+  assert.throws(
+    () => findSelectedWords(
+      "apple",
+      ["test-apple"],
+      [null]
+    ),
+    TypeError
+  );
+
+});
+

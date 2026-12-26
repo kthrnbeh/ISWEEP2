@@ -34,6 +34,52 @@ export function findSelectedWords(
     throw new TypeError("Invalid matcher input.");
   }
 
+  // PURPOSE:
+  // Validate every library entry before matching.
+  // This ensures the matcher receives usable IDs
+  // and word strings.
+  //
+  // INPUT:
+  // The library array supplied to findSelectedWords().
+  //
+  // OUTPUT:
+  // Throws TypeError if any entry is malformed.
+  //
+  // DEPENDENCIES:
+  // Built-in JavaScript types and string methods.
+  //
+  // DOES NOT:
+  // Modify library entries or saved selections.
+
+  for (const entry of library) {
+
+    // Every entry must be an object, not null.
+    if (
+      !entry ||
+      typeof entry !== "object" ||
+      Array.isArray(entry)
+    ) {
+      throw new TypeError("Library entry must be an object.");
+    }
+
+    // Each entry needs a non-empty string ID.
+    if (
+      typeof entry.id !== "string" ||
+      entry.id.trim() === ""
+    ) {
+      throw new TypeError("Library entry ID must be text.");
+    }
+
+    // Each entry needs a non-empty string word.
+    if (
+      typeof entry.word !== "string" ||
+      entry.word.trim() === ""
+    ) {
+      throw new TypeError("Library word must be text.");
+    }
+
+  }
+
   // Keep only library entries the user selected.
   const selectedEntries = library.filter(
     entry => selectedWordIds.includes(entry.id)
