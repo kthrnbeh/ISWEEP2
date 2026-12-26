@@ -1,0 +1,34 @@
+
+/*
+ * PURPOSE:
+ * Give our first ISWEEP2 popup a clear layout.
+ *
+ * DOES NOT:
+ * Change JavaScript or filtering behavior.
+ */
+
+/* Style the entire popup. */
+body {
+  width: 300px;
+  padding: 16px;
+  font-family: Arial, sans-serif;
+}
+
+/* Give the caption input room to display text. */
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  height: 80px;
+  margin: 8px 0;
+}
+
+/* Make the button easy to click. */
+button {
+  padding: 10px;
+  cursor: pointer;
+}
+
+/* Make the matching result easy to read. */
+#result {
+  font-weight: bold;
+}
