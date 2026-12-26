@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ISWEEP2</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <h1>ISWEEP2</h1>
+
+  <p>Test our selected-word matcher.</p>
+
+  <!-- INPUT: Text that we want to check. -->
+  <label for="caption">
+    Test caption:
+  </label>
+
+  <textarea id="caption">Apple and orange!</textarea>
+
+  <!-- Clicking this runs our JavaScript. -->
+  <button id="checkButton">Find Words</button>
+
+  <!-- OUTPUT: Where our results appear. -->
+  <p id="result" role="status"></p>
+
+  <!-- Load the popup JavaScript as a module. -->
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
