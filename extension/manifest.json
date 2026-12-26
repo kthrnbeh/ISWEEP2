@@ -1,0 +1,11 @@
+
+{
+  "manifest_version": 3,
+  "name": "ISWEEP2 Dev",
+  "version": "0.1.0",
+  "description": "Local-first word filtering experiment.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ISWEEP2"
+  }
+}
