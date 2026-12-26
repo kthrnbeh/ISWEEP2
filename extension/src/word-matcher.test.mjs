@@ -94,3 +94,102 @@ test("rejects non-text captions", () => {
   );
 
 });
+
+/**
+ * PURPOSE:
+ * Verify that matched words have the correct
+ * beginning and ending text positions.
+ *
+ * INPUT:
+ * A caption containing apple and orange.
+ *
+ * OUTPUT:
+ * A passing test when positions are correct.
+ *
+ * DEPENDENCIES:
+ * findSelectedWords, TEST_WORD_LIBRARY, assert.
+ *
+ * DOES NOT:
+ * Calculate video timestamps or mute audio.
+ */
+test("returns correct text positions", () => {
+
+  // Search this example caption.
+  const matches = findSelectedWords(
+    "Apple, pineapple, and orange!",
+    ["test-apple", "test-orange"],
+    TEST_WORD_LIBRARY
+  );
+
+  // Apple occupies characters 0 through 4.
+  assert.equal(matches[0].startIndex, 0);
+  assert.equal(matches[0].endIndex, 5);
+
+  // Orange occupies characters 22 through 27.
+  assert.equal(matches[1].startIndex, 22);
+  assert.equal(matches[1].endIndex, 28);
+
+});
+
+/**
+ * PURPOSE:
+ * Verify selected words must be supplied
+ * in an array.
+ *
+ * INPUT:
+ * A string instead of an array.
+ *
+ * OUTPUT:
+ * The function should throw TypeError.
+ *
+ * DEPENDENCIES:
+ * findSelectedWords, assert.
+ *
+ * DOES NOT:
+ * Change saved preferences.
+ */
+test("rejects invalid selected-word lists", () => {
+
+  // "apple" is a string, not an array.
+  assert.throws(
+    () => findSelectedWords(
+      "apple orange",
+      "apple",
+      TEST_WORD_LIBRARY
+    ),
+    TypeError
+  );
+
+});
+
+
+/**
+ * PURPOSE:
+ * Verify the library must also be an array.
+ *
+ * INPUT:
+ * An object instead of an array.
+ *
+ * OUTPUT:
+ * The function should throw TypeError.
+ *
+ * DEPENDENCIES:
+ * findSelectedWords, assert.
+ *
+ * DOES NOT:
+ * Change or repair the library.
+ */
+test("rejects invalid libraries", () => {
+
+  // An object is not the expected library array.
+  assert.throws(
+    () => findSelectedWords(
+      "apple",
+      ["test-apple"],
+      { id: "test-apple", word: "apple" }
+    ),
+    TypeError
+  );
+
+});
+
